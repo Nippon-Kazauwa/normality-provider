@@ -1,4 +1,5 @@
-PATH=/usr/local/bin:/usr/bin:/bin:/usr/local/games:/usr/local/sbin/:
+#PATH=/usr/local/bin:/usr/bin:/bin:/usr/local/games:/usr/local/sbin/:
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:$HOME/.local/bin
 alias ls='ls --color=auto --group-directories-first'
 alias vi='nvim'
 take(){
