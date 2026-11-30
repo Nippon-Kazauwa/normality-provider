@@ -1,0 +1,87 @@
+PATH=/usr/local/bin:/usr/bin:/bin:/usr/local/games:/usr/local/sbin/:
+#FPATH=/usr/local/share/zsh/site-functions:/usr/share/zsh/site-functions:/usr/share/zsh/functions/Calendar:/usr/share/zsh/functions/Chpwd:/usr/share/zsh/functions/Completion:/usr/share/zsh/functions/Completion/Base:/usr/share/zsh/functions/Completion/Linux:/usr/share/zsh/functions/Completion/Unix:/usr/share/zsh/functions/Completion/X:/usr/share/zsh/functions/Completion/Zsh:/usr/share/zsh/functions/Exceptions:/usr/share/zsh/functions/MIME:/usr/share/zsh/functions/Math:/usr/share/zsh/functions/Misc:/usr/share/zsh/functions/Newuser:/usr/share/zsh/functions/Prompts:/usr/share/zsh/functions/TCP:/usr/share/zsh/functions/VCS_Info:/usr/share/zsh/functions/VCS_Info/Backends:/usr/share/zsh/functions/Zftp:/usr/share/zsh/functions/Zle:/usr/share/zsh/plugins/fast-syntax-highlighting:/usr/share/zsh/functions
+#export LC_CTYPE="ru_RU.UTF-8"
+alias ls='ls --color=auto --group-directories-first'
+alias vi='nvim'
+take(){
+    mkdir -p $1;
+    cd $1;
+}
+autoload -U colors && colors
+PS1="%B%{$fg[red]%}%n%{$fg[magenta]%}@%{$fg[red]%}%M%{$fg[default]%}:%{$fg[blue]%}%~%{$reset_color%}$%b "
+autoload -Uz vcs_info
+precmd () { vcs_info }
+precmd(){echo -en "\033]0;$USER@$HOST:$(dirs)\a";}
+setopt prompt_subst
+PS1="\$vcs_info_msg_0_$PS1"
+case $TERM in
+  termite|*xterm*|rxvt|rxvt-unicode|rxvt-256color|rxvt-unicode-256color|(dt|k|E)term)
+    precmd () {
+      vcs_info
+      print -Pn "\e]0;%n@%M:%~\a"
+    } 
+    preexec () { print -Pn "\e]0;%n@%M :%~ ($1)\a" }
+    ;;
+  screen|screen-256color)
+    precmd () { 
+      vcs_info
+      print -Pn "\e]83;title \"$1\"\a" 
+      print -Pn "\e]0;$TERM - (%L) %n@%M%# :%~\a" 
+    }
+    preexec () { 
+      print -Pn "\e]83;title \"$1\"\a" 
+      print -Pn "\e]0;$TERM - (%L) %n@%M%# :%~ ($1)\a" 
+    }
+    ;; 
+esac
+HISTSIZE=10000
+SAVEHIST=10000
+HISTFILE=~/.cache/zsh/history
+autoload -Uz compinit
+zmodload zsh/complist
+LS_COLORS=$(dircolors | grep -iv "export LS_COLORS" | cut -b 11-)
+zstyle ':completion:*' menu select
+zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
+compinit
+_comp_options+=(globdots)		# Include hidden files.
+bindkey -v
+bindkey '^R' history-incremental-search-backward
+bindkey '^t' history-incremental-search-forward
+export KEYTIMEOUT=1
+bindkey -M menuselect 'h' vi-backward-char
+bindkey -M menuselect 'k' vi-up-line-or-history
+bindkey -M menuselect 'l' vi-forward-char
+bindkey -M menuselect 'j' vi-down-line-or-history
+bindkey -v '^?' backward-delete-char
+function vi-yank-xclip {
+    zle vi-yank
+   echo "$CUTBUFFER" | xsel -bi
+}
+zle -N vi-yank-xclip
+bindkey -M vicmd 'y' vi-yank-xclip
+function zle-keymap-select {
+  if [[ ${KEYMAP} == vicmd ]] ||
+     [[ $1 = 'block' ]]; then
+    echo -ne '\e[1 q'
+  elif [[ ${KEYMAP} == main ]] ||
+       [[ ${KEYMAP} == viins ]] ||
+       [[ ${KEYMAP} = '' ]] ||
+       [[ $1 = 'beam' ]]; then
+    echo -ne '\e[5 q'
+  fi
+}
+zle -N zle-keymap-select
+zle-line-init() {
+    zle -K viins
+    echo -ne "\e[5 q"
+}
+zle -N zle-line-init
+echo -ne '\e[5 q'
+preexec() { echo -ne '\e[5 q' ;}
+lfcd () {
+  . ranger
+}
+bindkey -s '^o' 'lfcd\n'
+autoload edit-command-line; zle -N edit-command-line
+bindkey '^e' edit-command-line
+source /usr/share/zsh/plugins/fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh 2>/dev/null
