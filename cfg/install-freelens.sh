@@ -11,3 +11,13 @@ echo $U
 curl -fL -o /tmp/fl.deb $U
 sudo apt install -y /tmp/fl.deb
 rm /tmp/fl.deb
+apt-get install --reinstall -y libasound2t64
+ldconfig
+
+D=~/.local/share/applications
+mkdir -p $D
+cp /usr/share/applications/freelens.desktop $D/
+sed -i '/^Exec=/ s#^Exec=/opt/Freelens/freelens#& --no-sandbox#' \
+ $D/freelens.desktop
+grep ^Exec $D/freelens.desktop
+update-desktop-database $D
